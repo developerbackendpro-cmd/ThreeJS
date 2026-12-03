@@ -8,7 +8,7 @@
 <body>
     <div id="container" style="width: 100%; height: auto;"></div>
     <div class="container">
-        <img src="three.svg" alt="three.js" style="width: 100%; object-fit: cover;">
+        <div id="three-js" class="w-100 editor-border"></div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
@@ -73,6 +73,120 @@
             controls.update();
             renderer.render(scene, camera);
         }
+    </script>
+    <script>
+        require.config({paths: {vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs'}});
+        require(['vs/editor/editor.main'], function () {
+            monaco.editor.defineTheme('github-dark', {
+                base: 'vs-dark',
+                inherit: true,
+                rules: [
+                    {token: 'comment', foreground: '28ff00'},
+                    {token: 'keyword', foreground: 'ff7b72'},
+                    {token: 'string', foreground: 'fff700'},
+                    {token: 'number', foreground: 'ff0000'},
+                    {token: 'type', foreground: 'ffa657'},
+                    {token: 'function', foreground: 'ff7b72'}
+                ],
+                colors: {
+                    'editor.lineHighlightBackground': '#00000000',
+                    'editor.lineHighlightBorder': '#00000000',
+                    'editorLineNumber.activeForeground': '#63ecfd',
+                    'editor.background': '#000000'
+                }
+            });
+            function createEditor(containerId, filePath) {
+                fetch(filePath).then(response => {
+                    if (!response.ok) throw new Error("File topilmadi");
+                    return response.text();
+                }).then(code => {
+                    const container = document.getElementById(containerId);
+                    const editor = monaco.editor.create(container, {
+                        value: code,
+                        language: 'html',
+                        theme: 'github-dark',
+                        readOnly: true,
+                        domReadOnly: true,
+                        overviewRulerLanes: 0,
+                        hideCursorInOverviewRuler: true,
+                        quickSuggestions: false,
+                        wordBasedSuggestions: false,
+                        minimap: {enabled: false},
+                        scrollBeyondLastLine: false,
+                        automaticLayout: false,
+                        contextmenu: false,
+                        fontSize: 15,
+                        padding: {top: 10, bottom: 10},
+                        scrollbar: {
+                            vertical: 'hidden',
+                            horizontal: 'hidden',
+                            handleMouseWheel: false,
+                            alwaysConsumeMouseWheel: false
+                        }
+                    });
+                    function updateHeight() {
+                        const contentHeight = editor.getContentHeight();
+                        container.style.height = contentHeight + "px";
+                        editor.layout();
+                    }
+                    updateHeight();
+                    editor.onDidContentSizeChange(updateHeight);
+                }).catch(err => {
+                    console.error(err);
+                    document.getElementById(containerId).innerHTML = `<div class="text-danger p-3">Xatolik: Live Server orqali oching.</div>`;
+                });
+            }
+            createEditor('three-js', 'file/three-js.html');
+            document.addEventListener('contextmenu', e => e.preventDefault());
+        });
+    </script>
+    <script>
+        document.addEventListener("contextmenu", (e) => e.preventDefault());
+        function blockEvent(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+        document.addEventListener('copy', function (e) {
+            if (e.target.closest && e.target.closest('.allow-select')) return;
+            blockEvent(e);
+        }, true);
+        document.addEventListener('cut', function (e) {
+            if (e.target.closest && e.target.closest('.allow-select')) return;
+            blockEvent(e);
+        }, true);
+        document.addEventListener('paste', function (e) {
+            if (e.target.closest && e.target.closest('.allow-select')) return;
+            blockEvent(e);
+        }, true);
+        document.addEventListener('selectstart', function (e) {
+            if (e.target.closest && e.target.closest('.allow-select')) return;
+            blockEvent(e);
+        }, true);
+        document.addEventListener('dragstart', function (e) {
+            if (e.target.closest && e.target.closest('.allow-select')) return;
+            blockEvent(e);
+        }, true);
+        document.addEventListener('contextmenu', function (e) {
+            if (e.target.closest && e.target.closest('.allow-select')) return;
+            blockEvent(e);
+        }, true);
+        document.addEventListener('keydown', function (e) {
+            if (e.target.closest && e.target.closest('.allow-select')) return;
+            const key = e.key.toLowerCase();
+            if ((e.ctrlKey || e.metaKey) && (key === 'c' || key === 'v' || key === 'x' || key === 'a' || key === 's' || key === 'p')) {
+                blockEvent(e);
+                return false;
+            }
+            if (e.key === 'F12') {
+                blockEvent(e);
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && key === 'i') {
+                blockEvent(e);
+                return false;
+            }
+        }, true);
     </script>
 </body>
 </html>
